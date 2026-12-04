@@ -1,0 +1,206 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #160b12;
+  color: #f8e9e9;
+  font-family: Georgia, serif;
+}
+
+.navbar {
+  height: 76px;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #56313e;
+}
+
+.logo {
+  color: #f5d6bb;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  text-decoration: none;
+}
+
+.logo span { color: #d99b72; }
+
+.login, .explore {
+  color: #f1c49d;
+  text-decoration: none;
+  border: 1px solid #a66a64;
+  padding: 12px 22px;
+  letter-spacing: 2px;
+  font-size: 12px;
+}
+
+.hero {
+  min-height: 510px;
+  padding: 110px 20px 90px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, #49202f 0%, #160b12 70%);
+}
+
+.eyebrow, .tag {
+  color: #d99b72;
+  letter-spacing: 4px;
+  font-size: 11px;
+}
+
+.hero h1 {
+  font-size: clamp(43px, 7vw, 78px);
+  line-height: 1.15;
+  margin: 28px 0;
+}
+
+.hero h1 span {
+  color: #d9a17d;
+  font-style: italic;
+}
+
+.intro {
+  max-width: 510px;
+  margin: 0 auto 35px;
+  color: #d3bfc4;
+  line-height: 1.8;
+}
+
+.worlds {
+  padding: 80px 8%;
+  text-align: center;
+}
+
+.worlds h2 {
+  font-size: clamp(28px, 4vw, 42px);
+  margin: 20px 0 45px;
+  color: #f5d6bb;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  max-width: 1050px;
+  margin: auto;
+}
+
+.world-card {
+  padding: 45px 35px;
+  min-height: 330px;
+  text-align: left;
+  border: 1px solid #80505b;
+  background: linear-gradient(145deg, #351522, #21101a);
+  transition: transform .3s, border-color .3s;
+}
+
+.world-card:hover {
+  transform: translateY(-7px);
+  border-color: #e1a77e;
+}
+
+.fantasy {
+  background: linear-gradient(145deg, #29203a, #190f20);
+  border-color: #80608e;
+}
+
+.symbol {
+  font-size: 40px;
+  color: #e0a27e;
+  margin-bottom: 25px;
+}
+
+.world-card h3 {
+  font-size: 36px;
+  color: #f4d4c0;
+  margin: 18px 0;
+}
+
+.world-card > p:not(.tag) {
+  color: #cbb9c1;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+
+.world-card button {
+  cursor: pointer;
+  color: #f5d6bb;
+  background: transparent;
+  border: 1px solid #bd806f;
+  padding: 14px 20px;
+  letter-spacing: 1px;
+}
+
+.world-card button:hover {
+  background: #713b4b;
+}
+
+.form-area {
+  max-width: 700px;
+  margin: 20px auto 80px;
+  padding: 35px;
+  border: 1px solid #80505b;
+  background: #24131e;
+}
+
+.form-area[hidden] { display: none; }
+
+.form-area h2 {
+  color: #e5ad8a;
+  margin: 25px 0;
+}
+
+.form-area label {
+  display: block;
+  margin: 18px 0 8px;
+  color: #e8c9c5;
+}
+
+.form-area input, .form-area textarea,
+.form-area select {
+  width: 100%;
+  padding: 14px;
+  background: #160b12;
+  border: 1px solid #80505b;
+  color: white;
+  font: inherit;
+}
+
+.form-area textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.form-area button {
+  cursor: pointer;
+  margin-top: 20px;
+  padding: 13px 24px;
+  color: white;
+  background: #713b4b;
+  border: 1px solid #bd806f;
+}
+
+footer {
+  text-align: center;
+  padding: 45px 15px;
+  border-top: 1px solid #56313e;
+  color: #bca6ae;
+  line-height: 2.2;
+}
+
+.back { background: transparent !important; }
+
+@media (max-width: 650px) {
+  .navbar { padding: 0 5%; }
+  .hero { padding: 85px 20px; }
+  .worlds { padding: 65px 5%; }
+  .cards { grid-template-columns: 1fr; }
+  .world-card { padding: 35px 25px; }
+  .form-area { margin: 20px 5% 60px; padding: 22px; }
+}
