@@ -1,89 +1,236 @@
+// Fantasee + Supabase
+const SUPABASE_URL = "https://nxenjxkixjvlmjxzdqiy.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fu0ALHAcSZwhVyLhXiH8hQ_742pb8IX";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let authMode = "login";
+let currentUser = null;
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const { data, error } = await db.auth.getSession();
+  if (error) console.error("Session check:", error.message);
+  currentUser = data?.session?.user || null;
+});
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function closePanels() {
+  document.getElementById("authArea").hidden = true;
+  document.getElementById("myPostsArea").hidden = true;
+}
+
+function toggleAuth() {
+  closePanels();
+  const area = document.getElementById("authArea");
+  const content = document.getElementById("authContent");
+  area.hidden = false;
+  renderAuth();
+  area.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderAuth() {
+  const content = document.getElementById("authContent");
+  const isSignup = authMode === "signup";
+  content.innerHTML = `
+    <p class="eyebrow">YOUR PRIVATE SPACE</p>
+    <h2>${isSignup ? "Create Your Fantasee Account" : "Welcome Back"}</h2>
+    <p class="form-intro">Sign in to submit your writing and track its review status. Anonymous confessions will not display your identity publicly.</p>
+    <form onsubmit="handleAuth(event)">
+      ${isSignup ? '<label>Display Name</label><input id="displayName" type="text" maxlength="60" placeholder="Your display name" required>' : ""}
+      <label>Email</label>
+      <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label>Password</label>
+      <input id="authPassword" type="password" minlength="6" autocomplete="${isSignup ? "new-password" : "current-password"}" placeholder="At least 6 characters" required>
+      <button type="submit">${isSignup ? "CREATE ACCOUNT" : "SIGN IN"}</button>
+    </form>
+    <p class="switch-auth">${isSignup ? "Already registered?" : "New to Fantasee?"}
+      <button class="text-button" onclick="switchAuthMode()">${isSignup ? "Sign in" : "Create an account"}</button>
+    </p>
+    <p id="authMessage" class="form-message" role="status"></p>
+  `;
+}
+
+function switchAuthMode() {
+  authMode = authMode === "login" ? "signup" : "login";
+  renderAuth();
+}
+
+async function handleAuth(event) {
+  event.preventDefault();
+  const message = document.getElementById("authMessage");
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  message.textContent = "Please wait…";
+
+  try {
+    if (authMode === "signup") {
+      const displayName = document.getElementById("displayName").value.trim();
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: displayName } }
+      });
+      if (error) throw error;
+      currentUser = data.user || null;
+      message.textContent = data.session
+        ? "Account created. You can now submit your writing."
+        : "Account created. Please check your email to confirm your account, then sign in.";
+    } else {
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      currentUser = data.user;
+      message.textContent = "Signed in successfully. You can now submit your writing.";
+    }
+  } catch (error) {
+    message.textContent = error.message || "Something went wrong. Please try again.";
+  }
+}
+
+async function signOutUser() {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  currentUser = null;
+  closePanels();
+  alert("You have been signed out.");
+}
+
+async function getCurrentUser() {
+  const { data, error } = await db.auth.getUser();
+  if (error) throw error;
+  currentUser = data.user;
+  return currentUser;
+}
 
 function openForm(type) {
+  closePanels();
   const area = document.getElementById("formArea");
   const content = document.getElementById("formContent");
-
   area.hidden = false;
 
-  if (type === "confession") {
-    content.innerHTML = `
-      <p class="eyebrow">YOUR SECRET SPACE</p>
-      <h2>Share Your Confession</h2>
-      <p>Your secret. Your words. Share only what you feel comfortable sharing.</p>
-
-      <form onsubmit="submitStory(event)">
-        <label>Confession Title</label>
-        <input type="text" placeholder="Give your confession a title" required>
-
-        <label>Your Confession</label>
-        <textarea placeholder="Write what is on your mind..." required></textarea>
-
-        <label>Language</label>
-        <select required>
-          <option value="">Choose language</option>
-          <option>English</option>
-          <option>Urdu</option>
-          <option>Roman Urdu</option>
-          <option>Hindi</option>
-        </select>
-
-        <label>
-          <input type="checkbox" style="width:auto">
-          Submit anonymously
-        </label>
-
-        <button type="submit">SUBMIT CONFESSION</button>
-      </form>
-    `;
-  }
-
-  if (type === "fantasy") {
-    content.innerHTML = `
-      <p class="eyebrow">UNLEASH YOUR IMAGINATION</p>
-      <h2>Create Your Fantasy</h2>
-      <p>Every imagination has a story waiting to be told.</p>
-
-      <form onsubmit="submitStory(event)">
+  const isConfession = type === "confession";
+  content.innerHTML = `
+    <p class="eyebrow">${isConfession ? "YOUR SECRET SPACE" : "UNLEASH YOUR IMAGINATION"}</p>
+    <h2>${isConfession ? "Share Your Confession" : "Create Your Fantasy"}</h2>
+    <p>${isConfession
+      ? "Your secret. Your words. Choose whether your confession is anonymous."
+      : "Romance, mystery and imagination — give your thoughts a story."}</p>
+    <form onsubmit="submitStory(event, '${type}')">
+      ${!isConfession ? `
         <label>Choose Your Genre</label>
-        <select required>
+        <select id="storyGenre" required>
           <option value="">Select a genre</option>
-          <option>Romantic Fantasies</option>
-          <option>Dark Thoughts & Secret Desires</option>
-          <option>Mature 18+ (non-explicit)</option>
+          <option>Romance</option>
           <option>Mystery & Suspense</option>
+          <option>Dark Fiction</option>
+          <option>Secret Desires (Non-explicit)</option>
           <option>Imagination & Untold Wishes</option>
-        </select>
-
-        <label>Story Title</label>
-        <input type="text" placeholder="Give your fantasy a title" required>
-
-        <label>Write Your Story</label>
-        <textarea placeholder="Let your imagination speak..." required></textarea>
-
-        <label>Language</label>
-        <select required>
-          <option value="">Choose language</option>
-          <option>English</option>
-          <option>Urdu</option>
-          <option>Roman Urdu</option>
-          <option>Hindi</option>
-        </select>
-
-        <button type="submit">SUBMIT FANTASY</button>
-      </form>
-    `;
-  }
-
-  area.scrollIntoView({ behavior: "smooth" });
+        </select>` : ""}
+      <label>Title</label>
+      <input id="storyTitle" type="text" maxlength="160" placeholder="${isConfession ? "Give your confession a title" : "Give your fantasy a title"}" required>
+      <label>${isConfession ? "Your Confession" : "Your Story"}</label>
+      <textarea id="storyBody" maxlength="30000" placeholder="${isConfession ? "Write what is on your mind..." : "Let your imagination speak..."}" required></textarea>
+      ${isConfession ? `
+        <label class="check-label"><input id="anonymousPost" type="checkbox" checked> Submit anonymously</label>` : ""}
+      <p class="form-hint">All submissions are private until reviewed by the Fantasee admin.</p>
+      <button type="submit">${isConfession ? "SUBMIT CONFESSION" : "SUBMIT FANTASY"}</button>
+    </form>
+    <p id="submitMessage" class="form-message" role="status"></p>
+  `;
+  area.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function closeForm() {
   document.getElementById("formArea").hidden = true;
 }
 
-function submitStory(event) {
+async function submitStory(event, type) {
   event.preventDefault();
-  alert("Form design ready! Database submission will be connected in the next step.");
+  const message = document.getElementById("submitMessage");
+  message.textContent = "Submitting…";
+
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      message.textContent = "Please sign in or create an account before submitting.";
+      toggleAuth();
+      return;
+    }
+
+    const title = document.getElementById("storyTitle").value.trim();
+    let body = document.getElementById("storyBody").value.trim();
+    if (type === "fantasy") {
+      const genre = document.getElementById("storyGenre").value;
+      body = "Genre: " + genre + "\n\n" + body;
+    }
+    const isAnonymous = type === "confession"
+      ? document.getElementById("anonymousPost").checked
+      : false;
+
+    const { error } = await db.from("submissions").insert({
+      author_id: user.id,
+      content_type: type,
+      title,
+      body,
+      is_anonymous: isAnonymous,
+      status: "pending"
+    });
+    if (error) throw error;
+
+    message.textContent = "Your submission has been received and is waiting for admin approval.";
+    event.target.reset();
+  } catch (error) {
+    message.textContent = error.message || "Submission failed. Please try again.";
+  }
+}
+
+async function loadMySubmissions() {
+  closePanels();
+  const area = document.getElementById("myPostsArea");
+  const content = document.getElementById("myPostsContent");
+  area.hidden = false;
+  content.innerHTML = '<p class="eyebrow">YOUR WRITING</p><h2>My Submissions</h2><p>Loading your submissions…</p>';
+  area.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      content.innerHTML = '<p class="eyebrow">YOUR WRITING</p><h2>My Submissions</h2><p>Please sign in first to view your submissions.</p><button onclick="toggleAuth()">SIGN IN</button>';
+      return;
+    }
+
+    const { data, error } = await db.from("submissions")
+      .select("id,content_type,title,status,admin_note,created_at")
+      .eq("author_id", user.id)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+
+    if (!data.length) {
+      content.innerHTML = '<p class="eyebrow">YOUR WRITING</p><h2>My Submissions</h2><p>You have not submitted anything yet.</p>';
+      return;
+    }
+
+    const cards = data.map(item => `
+      <article class="submission-item">
+        <div class="submission-top">
+          <span class="tag">${escapeHtml(item.content_type)}</span>
+          <span class="status status-${escapeHtml(item.status)}">${escapeHtml(item.status || "pending")}</span>
+        </div>
+        <h3>${escapeHtml(item.title)}</h3>
+        <small>${item.created_at ? new Date(item.created_at).toLocaleString() : ""}</small>
+        ${item.admin_note ? `<p class="admin-note"><strong>Admin note:</strong> ${escapeHtml(item.admin_note)}</p>` : ""}
+      </article>`).join("");
+
+    content.innerHTML = '<p class="eyebrow">YOUR WRITING</p><h2>My Submissions</h2>' + cards;
+  } catch (error) {
+    content.innerHTML = '<p class="eyebrow">YOUR WRITING</p><h2>My Submissions</h2><p class="form-message">' + escapeHtml(error.message) + '</p>';
+  }
 }
 
 if ("serviceWorker" in navigator) {

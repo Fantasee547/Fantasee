@@ -204,3 +204,47 @@ footer {
   .world-card { padding: 35px 25px; }
   .form-area { margin: 20px 5% 60px; padding: 22px; }
 }
+
+/* Account and Supabase-connected forms */
+.nav-actions { display:flex; align-items:center; gap:10px; }
+.nav-button {
+  cursor:pointer; color:#f1c49d; background:transparent;
+  border:1px solid #80505b; padding:10px 12px; font-size:10px;
+  letter-spacing:1px;
+}
+.nav-button:hover { background:#713b4b; }
+.account-area {
+  max-width:700px; margin:22px auto 45px; padding:30px 35px;
+  border:1px solid #80505b; background:linear-gradient(145deg,#2d1724,#1d1019);
+}
+.account-area[hidden] { display:none; }
+.account-area h2 { color:#e5ad8a; margin:20px 0; }
+.account-area label { display:block; margin:16px 0 8px; color:#e8c9c5; }
+.account-area input:not([type="checkbox"]) {
+  width:100%; padding:14px; background:#160b12; border:1px solid #80505b;
+  color:white; font:inherit;
+}
+.account-area button:not(.back):not(.text-button) {
+  cursor:pointer; margin-top:18px; padding:13px 22px; color:white;
+  background:#713b4b; border:1px solid #bd806f;
+}
+.form-intro,.form-hint,.switch-auth { color:#cbb9c1; line-height:1.7; margin:12px 0; }
+.text-button { border:0; background:none; color:#e5ad8a; text-decoration:underline; cursor:pointer; }
+.form-message { color:#f1c49d; margin-top:16px; line-height:1.6; overflow-wrap:anywhere; }
+.check-label { display:flex !important; align-items:center; gap:10px; }
+.check-label input { width:auto !important; }
+.submission-item { border:1px solid #80505b; background:#1b1018; padding:20px; margin:16px 0; }
+.submission-item h3 { color:#f4d4c0; margin:12px 0 6px; }
+.submission-item small { color:#bca6ae; }
+.submission-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.status { text-transform:uppercase; font:11px Arial,sans-serif; letter-spacing:1px; padding:5px 9px; border:1px solid #80505b; }
+.status-approved { color:#a9d7b1; border-color:#548765; }
+.status-rejected { color:#f0a2a2; border-color:#985858; }
+.status-pending { color:#f1c49d; }
+.admin-note { color:#d3bfc4; margin-top:12px; line-height:1.6; }
+@media (max-width:650px) {
+  .navbar { height:auto; min-height:76px; padding:12px 5%; align-items:flex-start; gap:12px; }
+  .nav-actions { justify-content:flex-end; flex-wrap:wrap; }
+  .nav-button { padding:8px; font-size:9px; }
+  .account-area { margin:18px 5% 35px; padding:22px; }
+}
