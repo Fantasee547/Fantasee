@@ -248,3 +248,11 @@ footer {
   .nav-button { padding:8px; font-size:9px; }
   .account-area { margin:18px 5% 35px; padding:22px; }
 }
+
+.admin-area { max-width:900px; }
+.admin-count { color:#f1c49d; margin:14px 0 22px; }
+.admin-body { white-space:normal; color:#e4d3d9; line-height:1.8; margin:14px 0; overflow-wrap:anywhere; }
+.admin-submission textarea { width:100%; margin-top:8px; padding:12px; background:#160b12; color:#fff; border:1px solid #80505b; font:inherit; }
+.admin-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.admin-actions button { cursor:pointer; padding:10px 14px; color:#fff; background:#713b4b; border:1px solid #bd806f; }
+.admin-actions button:hover { background:#925365; }

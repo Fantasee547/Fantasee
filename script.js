@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const { data, error } = await db.auth.getSession();
   if (error) console.error("Session check:", error.message);
   currentUser = data?.session?.user || null;
+  await checkAdminAccess();
 });
 
 function escapeHtml(value) {
@@ -21,6 +22,7 @@ function escapeHtml(value) {
 function closePanels() {
   document.getElementById("authArea").hidden = true;
   document.getElementById("myPostsArea").hidden = true;
+  document.getElementById("adminArea").hidden = true;
 }
 
 function toggleAuth() {
@@ -76,6 +78,7 @@ async function handleAuth(event) {
       });
       if (error) throw error;
       currentUser = data.user || null;
+      await checkAdminAccess();
       message.textContent = data.session
         ? "Account created. You can now submit your writing."
         : "Account created. Please check your email to confirm your account, then sign in.";
@@ -83,6 +86,7 @@ async function handleAuth(event) {
       const { data, error } = await db.auth.signInWithPassword({ email, password });
       if (error) throw error;
       currentUser = data.user;
+      await checkAdminAccess();
       message.textContent = "Signed in successfully. You can now submit your writing.";
     }
   } catch (error) {
@@ -97,6 +101,7 @@ async function signOutUser() {
     return;
   }
   currentUser = null;
+  document.getElementById("adminNavButton").hidden = true;
   closePanels();
   alert("You have been signed out.");
 }
@@ -188,6 +193,86 @@ async function submitStory(event, type) {
   } catch (error) {
     message.textContent = error.message || "Submission failed. Please try again.";
   }
+}
+
+
+async function checkAdminAccess() {
+  const button = document.getElementById("adminNavButton");
+  if (!currentUser) { button.hidden = true; return false; }
+  try {
+    const { data, error } = await db.from("profiles")
+      .select("role").eq("id", currentUser.id).maybeSingle();
+    if (error) throw error;
+    const isAdmin = data?.role === "admin";
+    button.hidden = !isAdmin;
+    return isAdmin;
+  } catch (error) {
+    console.error("Admin access check:", error.message);
+    button.hidden = true;
+    return false;
+  }
+}
+
+async function loadAdminDashboard() {
+  closePanels();
+  const area = document.getElementById("adminArea");
+  const content = document.getElementById("adminContent");
+  area.hidden = false;
+  content.innerHTML = '<p class="eyebrow">FANTASEE CONTROL ROOM</p><h2>Admin Dashboard</h2><p>Loading submissions…</p>';
+  area.scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const user = await getCurrentUser();
+    const { data: profile, error: profileError } = await db.from("profiles")
+      .select("role").eq("id", user.id).maybeSingle();
+    if (profileError) throw profileError;
+    if (profile?.role !== "admin") {
+      content.innerHTML = '<h2>Access denied</h2><p>Admin access is required.</p>';
+      return;
+    }
+    const { data, error } = await db.from("submissions")
+      .select("id,content_type,title,body,is_anonymous,status,admin_note,created_at,author_id")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    const pending = data.filter(x => x.status === "pending").length;
+    const cards = data.map(item => `
+      <article class="submission-item admin-submission">
+        <div class="submission-top">
+          <span class="tag">${escapeHtml(item.content_type)}</span>
+          <span class="status status-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+        </div>
+        <h3>${escapeHtml(item.title)}</h3>
+        <p class="admin-body">${escapeHtml(item.body).replace(/\n/g, "<br>")}</p>
+        <small>Submitted: ${item.created_at ? new Date(item.created_at).toLocaleString() : "—"} · ${item.is_anonymous ? "Anonymous" : "Named"}</small>
+        <label>Admin note</label>
+        <textarea id="adminNote-${item.id}" rows="2" placeholder="Optional feedback">${escapeHtml(item.admin_note || "")}</textarea>
+        <div class="admin-actions">
+          <button onclick="reviewSubmission('${item.id}','approved')">APPROVE</button>
+          <button onclick="reviewSubmission('${item.id}','changes_requested')">REQUEST CHANGES</button>
+          <button onclick="reviewSubmission('${item.id}','rejected')">REJECT</button>
+        </div>
+      </article>`).join("");
+    content.innerHTML = `
+      <p class="eyebrow">FANTASEE CONTROL ROOM</p><h2>Admin Dashboard</h2>
+      <p class="admin-count">Total: ${data.length} &nbsp;·&nbsp; Pending: ${pending}</p>
+      ${cards || "<p>No submissions yet.</p>"}
+    `;
+  } catch (error) {
+    content.innerHTML = '<h2>Admin Dashboard</h2><p class="form-message">' + escapeHtml(error.message) + '</p>';
+  }
+}
+
+async function reviewSubmission(id, status) {
+  const note = document.getElementById("adminNote-" + id)?.value.trim() || null;
+  const { error } = await db.from("submissions").update({
+    status,
+    admin_note: note,
+    reviewed_at: new Date().toISOString()
+  }).eq("id", id);
+  if (error) {
+    alert("Could not update submission: " + error.message);
+    return;
+  }
+  await loadAdminDashboard();
 }
 
 async function loadMySubmissions() {

@@ -16,6 +16,7 @@
       <a class="login" href="#explore">Explore</a>
       <button class="nav-button" onclick="toggleAuth()">SIGN IN / JOIN</button>
       <button class="nav-button" onclick="loadMySubmissions()">MY SUBMISSIONS</button>
+      <button class="nav-button" id="adminNavButton" onclick="loadAdminDashboard()" hidden>ADMIN DASHBOARD</button>
       <button class="nav-button" onclick="signOutUser()">SIGN OUT</button>
     </nav>
   </header>
@@ -28,6 +29,11 @@
   <section class="account-area" id="myPostsArea" hidden>
     <button class="back" onclick="closePanels()">← BACK</button>
     <div id="myPostsContent"></div>
+  </section>
+
+  <section class="account-area admin-area" id="adminArea" hidden>
+    <button class="back" onclick="closePanels()">← BACK</button>
+    <div id="adminContent"></div>
   </section>
 
   <main>
