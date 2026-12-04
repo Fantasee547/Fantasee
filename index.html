@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#160b12">
+  <meta name="description" content="Fantasee – A world of secrets, confessions and untold fantasies.">
+  <title>Fantasee — Your Secrets. Your Imagination.</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a class="logo" href="#">FANTASEE<span>✦</span></a>
+    <a class="login" href="#explore">Explore</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">A WORLD BEYOND THE ORDINARY</p>
+      <h1>Your Secrets.<br><span>Your Imagination.</span></h1>
+      <p class="intro">Some stories are too personal to tell. Others are too beautiful to keep inside.</p>
+      <a class="explore" href="#explore">ENTER YOUR WORLD ↓</a>
+    </section>
+
+    <section class="worlds" id="explore">
+      <p class="eyebrow">CHOOSE YOUR EXPERIENCE</p>
+      <h2>Two Worlds. Endless Stories.</h2>
+
+      <div class="cards">
+        <article class="world-card confession">
+          <div class="symbol">♡</div>
+          <p class="tag">THE UNFILTERED SIDE</p>
+          <h3>Confessions</h3>
+          <p>Secrets you never said aloud. Thoughts you've kept hidden. Your story, your choice.</p>
+          <button onclick="openForm('confession')">SHARE A CONFESSION ↗</button>
+        </article>
+
+        <article class="world-card fantasy">
+          <div class="symbol">✧</div>
+          <p class="tag">LET IMAGINATION RUN FREE</p>
+          <h3>Fantasy</h3>
+          <p>Enter worlds of romance, mystery and imagination. Give your thoughts a story.</p>
+          <button onclick="openForm('fantasy')">CREATE YOUR FANTASY ↗</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="form-area" id="formArea" hidden>
+      <button class="back" onclick="closeForm()">← BACK</button>
+      <div id="formContent"></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="logo" href="#">FANTASEE<span>✦</span></a>
+    <p>Your imagination has a home.</p>
+    <small>© 2026 Fantasee. All rights reserved.</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
