@@ -85,3 +85,11 @@ function submitStory(event) {
   event.preventDefault();
   alert("Form design ready! Database submission will be connected in the next step.");
 }
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Fantasee App Ready"))
+      .catch(error => console.error("App setup error:", error));
+  });
+}
